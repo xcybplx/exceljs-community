@@ -607,6 +607,12 @@ export interface Row extends Style {
 	 * Commit a completed row to stream
 	 */
 	commit(): void;
+	/**
+	 * Commit a completed row to stream, then resolve once the streaming writer
+	 * can take more data. Await it before producing the next row to honour
+	 * backpressure. Rejects if the export is aborted.
+	 */
+	commitAsync(): Promise<void>;
 	destroy(): void;
 	addPageBreak(lft?: number, rght?: number): void;
 }
@@ -1973,6 +1979,11 @@ export namespace stream {
 			 * Styles can add some performance overhead. Default is false
 			 */
 			zip: Partial<ArchiverZipOptions>;
+			/**
+			 * Cancels the export: pending commitAsync() and commit() calls reject
+			 * with the signal's reason.
+			 */
+			signal: AbortSignal;
 		}
 
 		class WorkbookWriter extends Workbook {

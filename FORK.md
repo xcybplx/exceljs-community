@@ -5,6 +5,33 @@ pull request that reported or diagnosed it. Fixes are implemented independently;
 this file exists so credit for the diagnosis is not lost, and so the reasoning
 behind each change can be found later.
 
+## Unreleased
+
+### Added
+
+#### The streaming writer gave a producer no signal to wait
+
+@SwenHoffmann reported it in
+[#7](https://github.com/xcybplx/exceljs-community/issues/7), with a
+reproduction and an implementation sketch drawn from a `WorkbookWriter`
+subclass in their application. Upstream has had the memory side
+of the problem open since 2019 as
+[exceljs/exceljs#734](https://github.com/exceljs/exceljs/issues/734).
+
+Each worksheet wrote into a `StreamBuf`, whose `write()` always returns `true`
+and which pushed its batches into the archiver without waiting, so `row.commit()`
+could not slow down even in principle. Each ZIP entry is now an `EntryStream`
+(`lib/stream/xlsx/entry-stream.js`), a `PassThrough` that keeps the 64 KB
+batching and honours backpressure. `row.commitAsync()` waits for `drain` on the
+entry the archiver is reading; a later entry is not read until those before it
+end, so waiting on it would never finish, and it resolves at once instead.
+
+The writer also gained one place where the export stops: the caller's
+`AbortSignal`, a zip error, or the destination failing or closing early. A
+consequence worth knowing: an error on the destination used to surface as an
+unhandled `error` event that took the process down; it now rejects
+`workbook.commit()` instead.
+
 ## 5.2.3
 
 ### Fixed

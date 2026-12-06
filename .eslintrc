@@ -19,6 +19,10 @@
     "mocha": true,
     "node": true
   },
+  "globals": {
+    "AbortController": "readonly",
+    "AbortSignal": "readonly"
+  },
   "rules": {
     "arrow-parens": ["error", "as-needed"],
     "class-methods-use-this": ["off"],
