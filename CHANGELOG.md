@@ -10,7 +10,7 @@ who reported and diagnosed each problem upstream.
 Every release is a drop-in replacement for `exceljs@4.4.0` unless an entry says
 otherwise in as many words.
 
-## Unreleased
+## 5.3.0 - 2026-12-06
 
 Drop-in replacement for `exceljs@4.4.0` and for every 5.x release before it.
 Nothing existing changed; one method and one option were added.
