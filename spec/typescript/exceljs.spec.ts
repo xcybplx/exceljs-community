@@ -63,4 +63,19 @@ describe('typescript', () => {
     const ws2 = wb2.getWorksheet('blort');
     expect(ws2.getCell('A1').quotePrefix).to.equal(true);
   });
+
+  it('types commitAsync and the abort signal of the streaming writer', async () => {
+    const controller = new AbortController();
+    const stream = new PassThrough();
+    const chunks: Buffer[] = [];
+    stream.on('data', chunk => chunks.push(chunk));
+    const wb = new ExcelJS.stream.xlsx.WorkbookWriter({ stream, signal: controller.signal });
+    const ws = wb.addWorksheet('blort');
+    await ws.addRow([7]).commitAsync();
+    await wb.commit();
+
+    const wb2 = new ExcelJS.Workbook();
+    await wb2.xlsx.load(Buffer.concat(chunks));
+    expect(wb2.getWorksheet('blort').getCell('A1').value).to.equal(7);
+  });
 });

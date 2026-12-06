@@ -10,6 +10,27 @@ who reported and diagnosed each problem upstream.
 Every release is a drop-in replacement for `exceljs@4.4.0` unless an entry says
 otherwise in as many words.
 
+## Unreleased
+
+Drop-in replacement for `exceljs@4.4.0` and for every 5.x release before it.
+Nothing existing changed; one method and one option were added.
+
+### Added
+
+- **The streaming `WorkbookWriter` can tell a producer to wait.**
+  `row.commit()` never waited, so writing to a slow destination buffered the
+  whole sheet in memory. `await row.commitAsync()` commits the row the same way
+  and resolves once the writer can take more data, so memory stays bounded
+  however slow the destination is. Each ZIP entry is now a real stream that
+  honours backpressure, in place of a buffer that grew without limit.
+- **The export can be cancelled, and stops on failure.** A `signal` option
+  takes an `AbortSignal`. When it fires, when the destination fails or closes
+  before the workbook is complete, or when the ZIP fails, a pending
+  `commitAsync()` and `workbook.commit()` reject with the reason, and every
+  later commit throws it. See
+  [docs/api.md](docs/api.md#backpressure-and-cancellation). Reported in
+  [#7](https://github.com/xcybplx/exceljs-community/issues/7).
+
 ## 5.2.3 - 2026-11-16
 
 Drop-in replacement for `exceljs@4.4.0` and for every 5.x release before it.

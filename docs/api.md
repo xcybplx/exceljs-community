@@ -2341,6 +2341,7 @@ The constructor takes an optional options object with the following fields:
 | useSharedStrings | Specifies whether to use shared strings in the workbook. Default is `false`. |
 | useStyles        | Specifies whether to add style information to the workbook. Styles can add some performance overhead. Default is `false`. |
 | zip              | [Zip options](https://www.archiverjs.com/global.html#ZipOptions) that ExcelJS internally passes to [Archiver](https://github.com/archiverjs/node-archiver). Default is `undefined`. |
+| signal           | An `AbortSignal` that cancels the export. See [Backpressure and cancellation](#backpressure-and-cancellation). |
 
 If neither stream nor filename is specified in the options, the workbook writer will create a StreamBuf object
  that will store the contents of the XLSX workbook in memory.
@@ -2404,6 +2405,43 @@ To complete the XLSX document, the workbook must be committed. If any worksheet 
 await workbook.commit();
 // ... the stream has been written
 ```
+
+<a id="backpressure-and-cancellation"></a>**Backpressure and cancellation**
+
+`row.commit()` never waits, so a fast producer writing to a slow destination
+ piles the whole sheet up in memory. `row.commitAsync()` commits the row the same
+ way and then resolves once the writer can take more data. Await it before
+ producing the next row and memory stays bounded however slow the destination is:
+
+```javascript
+const controller = new AbortController();
+const workbook = new Excel.stream.xlsx.WorkbookWriter({
+  stream: response,
+  signal: controller.signal,
+});
+const worksheet = workbook.addWorksheet('Rows');
+
+for await (const values of cursor) {
+  await worksheet.addRow(values).commitAsync();
+}
+await workbook.commit();
+```
+
+Most of the data held while waiting sits in Archiver's buffers, about 1 MB on
+ each side by default. Pass a smaller `zip: {highWaterMark}` to wait sooner.
+
+Only the first worksheet still being written waits. The ZIP holds its entries
+ one after another, so a later worksheet's data is not read until every
+ worksheet before it is committed; `commitAsync()` on it resolves at once and its
+ rows are held in memory, as with `commit()`. Write worksheets one at a time to
+ keep memory bounded.
+
+The export is aborted when the `signal` fires, when the destination fails or
+ closes before the workbook is complete, or when the ZIP fails. A pending
+ `commitAsync()` and `workbook.commit()` then reject with the abort reason or the
+ error, and so does every later call; `row.commit()` and `worksheet.commit()`
+ throw it. A destination you passed as `stream` is left for you to close; one
+ opened from `filename` is destroyed, and the partial file stays on disk.
 
 ##### Streaming XLSX Reader(#contents)<!-- Link generated with jump2header -->
 

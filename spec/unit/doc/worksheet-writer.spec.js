@@ -10,6 +10,7 @@ describe('Workbook Writer', () => {
         _openStream() {
           return this.stream;
         },
+        _throwIfAborted() {},
         stream: new StreamBuf(),
       };
       mockWorkbook.stream.on('finish', () => {
