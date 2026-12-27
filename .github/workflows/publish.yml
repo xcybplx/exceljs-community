@@ -1,0 +1,72 @@
+name: Publish to npm
+
+# Publishing a GitHub release publishes that tag to npm. npm accepts this
+# workflow as a trusted publisher over OIDC, so there is no npm token to store,
+# and it attaches a provenance statement to the package on its own.
+#
+# The trusted publisher on npmjs.com names this file. Renaming it breaks
+# publishing until the setting there is changed too.
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+jobs:
+  # Installing and building run third-party code, so they happen in a job that
+  # cannot request the publishing credential.
+  pack:
+    timeout-minutes: 15
+    name: Build the package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - name: Check that the tag matches the package version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version="$(node -p 'require("./package.json").version')"
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::Tag $TAG does not match package.json version $version"
+            exit 1
+          fi
+      - run: npm ci
+      - run: npm run build
+      - run: npm run test:unit
+      - run: npm run test:dist
+      - run: npm run test:size
+      - run: mkdir package && npm pack --pack-destination package
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: package
+          path: package/*.tgz
+          if-no-files-found: error
+
+  publish:
+    needs: pack
+    timeout-minutes: 10
+    name: Publish to npm
+    # Provenance and trusted publishing need a GitHub-hosted runner.
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+
+    steps:
+      # Node 24 ships npm 11; trusted publishing needs npm 11.5.1 or later.
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: package
+          path: package
+      - run: npm --version
+      - run: npm publish ./package/*.tgz
