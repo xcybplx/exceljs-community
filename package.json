@@ -65,7 +65,7 @@
     "test:integration": "mocha --require spec/config/setup spec/integration --recursive",
     "test:end-to-end": "mocha --require spec/config/setup spec/end-to-end --recursive",
     "test:browser": "if [ ! -f .disable-test-browser ]; then npm run build && npm run test:jasmine; fi",
-    "test:jasmine": "grunt jasmine",
+    "test:jasmine": "node scripts/run-browser-tests.js",
     "test:unit:es5": "export EXCEL_BUILD=es5 && npm run test:unit",
     "test:integration:es5": "export EXCEL_BUILD=es5 && npm run test:integration",
     "test:end-to-end:es5": "export EXCEL_BUILD=es5 && npm run test:end-to-end",
@@ -125,7 +125,7 @@
   "dependencies": {
     "archiver": "^8.0.0",
     "dayjs": "^1.8.34",
-    "fast-csv": "^4.3.1",
+    "fast-csv": "^5.1.3",
     "jszip": "^3.10.1",
     "readable-stream": "^3.6.0",
     "saxes": "^6.0.0",
@@ -140,7 +140,7 @@
     "@types/mocha": "^8.0.3",
     "@types/node": "^14.11.2",
     "babelify": "^10.0.0",
-    "browserify": "^16.5.2",
+    "browserify": "^17.0.1",
     "chai": "^4.2.0",
     "chai-datetime": "^1.7.0",
     "chai-xml": "^0.4.1",
@@ -156,16 +156,17 @@
     "got": "^11.8.5",
     "grunt": "^1.3.0",
     "grunt-babel": "^8.0.0",
-    "grunt-browserify": "^5.3.0",
+    "grunt-browserify": "^6.0.0",
     "grunt-contrib-copy": "^1.0.0",
-    "grunt-contrib-jasmine": "^2.2.0",
     "grunt-contrib-watch": "^1.1.0",
     "grunt-exorcise": "^2.1.1",
     "husky": "^4.3.0",
+    "jasmine-core": "^3.8.0",
     "lint-staged": "^10.2.13",
     "mocha": "^7.2.0",
     "prettier-eslint": "^11.0.0",
     "prettier-eslint-cli": "^5.0.0",
+    "puppeteer": "^26.3.0",
     "regenerator-runtime": "^0.13.7",
     "sax": "^1.2.4",
     "terser": "^5.49.2",
@@ -173,6 +174,9 @@
     "typescript": "^3.9.7"
   },
   "overrides": {
+    "@typescript-eslint/typescript-estree": {
+      "semver": "^7.8.6"
+    },
     "braces": "^3.0.3",
     "browserify-sign": "4.2.2",
     "hash-base": "3.1.0",
@@ -190,10 +194,14 @@
       "minimatch": "^3.1.5"
     },
     "mocha": {
+      "debug": "^3.2.7",
+      "diff": "^3.5.1",
       "minimatch": "^3.1.5"
     },
-    "socks": {
-      "ip": "^1.1.9"
+    "pbkdf2": "^3.1.7",
+    "qs": "^6.17.2",
+    "readdir-glob": {
+      "minimatch": "^11.0.8"
     }
   }
 }

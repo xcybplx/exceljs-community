@@ -1536,6 +1536,11 @@ export interface FastCsvParserOptionsArgs {
 	rtrim: boolean;
 	encoding: string;
 	maxRows: number;
+	/**
+	 * Most text, in bytes, held while waiting for a row to end; reading fails beyond it.
+	 * Allow about twice the largest row. Default 8 MiB; 0 removes the limit.
+	 */
+	maxBufferedBytes?: number;
 	skipLines: number;
 	skipRows: number;
 }
