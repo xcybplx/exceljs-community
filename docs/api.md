@@ -2219,6 +2219,7 @@ const worksheet = await workbook.csv.readFile(filename, options);
 ```
 
 The CSV parser uses [fast-csv](https://www.npmjs.com/package/fast-csv) to read the CSV file.
+A single row larger than 4 MiB is rejected. Set `parserOptions.maxBufferedBytes` to change the limit, or to `0` to remove it.
 The formatterOptions in the options passed to the above write function will be passed to the @fast-csv/format module to write csv data.
  Please refer to the fast-csv README.md for details.
 
