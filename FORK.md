@@ -37,6 +37,17 @@ and unprefixed elements against relative and absolute targets, through the strea
 reader, plus one `Workbook.xlsx.load` case. Four cases fail before this change. The
 unprefixed, relative case is the control.
 
+#### Absolute targets for tables and notes threw on load
+
+Found while reviewing the change above. `Workbook.xlsx.load` indexes tables, comments
+and VML drawings by the relative target Excel writes, such as `../tables/table1.xml`.
+A worksheet relationship with the equivalent `/xl/tables/table1.xml` missed the lookup,
+and reading threw `Cannot read properties of undefined`. The target is now converted to
+the relative form first, in `lib/xlsx/xform/sheet/worksheet-xform.js`.
+
+`spec/integration/issues/absolute-worksheet-relationship-targets.spec.js` covers a table
+and a note.
+
 ## 5.3.0
 
 ### Added
