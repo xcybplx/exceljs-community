@@ -46,6 +46,11 @@ unless the limit is raised. See Security below.
   notes.** A worksheet that pointed at `/xl/tables/table1.xml` or
   `/xl/comments1.xml` instead of the `../` form failed to load.
 
+### Security
+
+- **The browser bundles are built with `pbkdf2` 3.1.7**, which fixes
+  GHSA-477h-4r7f-fvrx, and with browserify 17. They are also slightly smaller.
+
 ## 5.3.0 - 2026-12-06
 
 Drop-in replacement for `exceljs@4.4.0` and for every 5.x release before it.
