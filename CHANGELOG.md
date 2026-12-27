@@ -25,6 +25,11 @@ No API changed.
   now read as unprefixed, and both target forms resolve, in `WorkbookReader` and
   in `Workbook.xlsx.load`.
 
+### Security
+
+- **The browser bundles are built with `pbkdf2` 3.1.7**, which fixes
+  GHSA-477h-4r7f-fvrx, and with browserify 17. They are also slightly smaller.
+
 ## 5.3.0 - 2026-12-06
 
 Drop-in replacement for `exceljs@4.4.0` and for every 5.x release before it.
