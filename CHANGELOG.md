@@ -10,7 +10,7 @@ who reported and diagnosed each problem upstream.
 Every release is a drop-in replacement for `exceljs@4.4.0` unless an entry says
 otherwise in as many words.
 
-## Unreleased
+## 5.4.0 - 2026-12-27
 
 Drop-in replacement for `exceljs@4.4.0` and for every 5.x release before it,
 with one runtime exception: reading a CSV row larger than about 4 MiB can now fail
@@ -27,6 +27,8 @@ unless the limit is raised. See Security below. The declared type of
   about 4 MiB. `parserOptions.maxBufferedBytes` changes that limit, and `0`
   removes it. The size of the file does not matter. `fast-csv` 6.2.3 has the
   same code but refuses odd-numbered Node releases, which this package allows.
+- **The browser bundles are built with `pbkdf2` 3.1.7**, which fixes
+  GHSA-477h-4r7f-fvrx, and with browserify 17. They are also slightly smaller.
 
 ### Changed
 
@@ -51,11 +53,6 @@ unless the limit is raised. See Security below. The declared type of
   even though it works. It is `ReadonlyArray<CellValue>`, as in
   `exceljs@4.4.0`. Reported in
   [#11](https://github.com/xcybplx/exceljs-community/issues/11).
-
-### Security
-
-- **The browser bundles are built with `pbkdf2` 3.1.7**, which fixes
-  GHSA-477h-4r7f-fvrx, and with browserify 17. They are also slightly smaller.
 
 ## 5.3.0 - 2026-12-06
 
