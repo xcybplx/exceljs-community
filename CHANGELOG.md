@@ -12,10 +12,18 @@ otherwise in as many words.
 
 ## Unreleased
 
-Drop-in replacement for `exceljs@4.4.0`. Only a type declaration changed.
+Drop-in replacement for `exceljs@4.4.0` and for every 5.x release before it.
+No API changed apart from the `Column.values` type below.
 
 ### Fixed
 
+- **Files whose SpreadsheetML elements carry a namespace prefix now stream
+  correctly.** A file written as `<x:row>`, `<x:worksheet>` and so on was read
+  with zero rows and no error, or threw when `workbook.xml` was prefixed. A sheet
+  target such as `/xl/worksheets/sheet1.xml` also lost the sheet name. `Workbook.xlsx.load`
+  threw on a prefixed `workbook.xml`. Elements in the SpreadsheetML namespace are
+  now read as unprefixed, and both target forms resolve, in `WorkbookReader` and
+  in `Workbook.xlsx.load`.
 - **`Column.values` is typed as an array again.** Every release so far declared
   it as a single `CellValue`, so `column.values = [1, 2, 3]` did not compile
   even though it works. It is `ReadonlyArray<CellValue>`, as in
