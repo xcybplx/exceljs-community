@@ -77,3 +77,12 @@ missing transform belongs in `SYNTAX_BEYOND_ES2020` there.
 - Don't change the package version; that happens at release time.
 - If you are porting a fix reported elsewhere, say where. Diagnoses get credited.
 - All contributions are released under the project's MIT licence.
+
+## Releasing
+
+For maintainers. Once the version bump is on `master` with CI green, publish a
+GitHub release with the tag `vX.Y.Z` on that commit.
+`.github/workflows/publish.yml` builds the package and publishes it to npm with
+provenance. There is no npm token: npmjs.com lists that workflow file as the
+package's trusted publisher. A version published by hand has no provenance and
+cannot be replaced.

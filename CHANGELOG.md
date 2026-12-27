@@ -35,6 +35,8 @@ unless the limit is raised. See Security below. The declared type of
 - **CSV output no longer quotes a field only because it contains `|`.**
   `fast-csv` 4 did so by mistake. The parsed value is the same.
 - `workbook.csv.readFile` closes the file when reading fails.
+- Releases are published from GitHub Actions with a provenance statement, which
+  links the npm package to the commit and workflow that built it.
 
 ### Fixed
 
