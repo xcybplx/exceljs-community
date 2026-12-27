@@ -10,6 +10,18 @@ who reported and diagnosed each problem upstream.
 Every release is a drop-in replacement for `exceljs@4.4.0` unless an entry says
 otherwise in as many words.
 
+## Unreleased
+
+Drop-in replacement for `exceljs@4.4.0`. Only a type declaration changed.
+
+### Fixed
+
+- **`Column.values` is typed as an array again.** Every release so far declared
+  it as a single `CellValue`, so `column.values = [1, 2, 3]` did not compile
+  even though it works. It is `ReadonlyArray<CellValue>`, as in
+  `exceljs@4.4.0`. Reported in
+  [#11](https://github.com/xcybplx/exceljs-community/issues/11).
+
 ## 5.3.0 - 2026-12-06
 
 Drop-in replacement for `exceljs@4.4.0` and for every 5.x release before it.

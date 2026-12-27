@@ -5,6 +5,21 @@ pull request that reported or diagnosed it. Fixes are implemented independently;
 this file exists so credit for the diagnosis is not lost, and so the reasoning
 behind each change can be found later.
 
+## Unreleased
+
+### Fixed
+
+#### `Column.values` was typed as a single value
+
+@vz-tl reported it in
+[#11](https://github.com/xcybplx/exceljs-community/issues/11) and traced it to
+[exceljs/exceljs#2571](https://github.com/exceljs/exceljs/pull/2571), which
+upstream merged after 4.4.0 and this fork inherited. The getter in
+`lib/doc/column.js` always returns an array and the setter calls `forEach` on
+what it is given, so a single value was never right in either direction. The
+4.4.0 declaration, `ReadonlyArray<CellValue>`, is restored. It accepts both
+mutable and readonly arrays on assignment.
+
 ## 5.3.0
 
 ### Added
