@@ -24,6 +24,9 @@ No API changed.
   threw on a prefixed `workbook.xml`. Elements in the SpreadsheetML namespace are
   now read as unprefixed, and both target forms resolve, in `WorkbookReader` and
   in `Workbook.xlsx.load`.
+- **`Workbook.xlsx.load` no longer throws on absolute targets for tables and
+  notes.** A worksheet that pointed at `/xl/tables/table1.xml` or
+  `/xl/comments1.xml` instead of the `../` form failed to load.
 
 ## 5.3.0 - 2026-12-06
 
