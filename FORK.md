@@ -5,6 +5,38 @@ pull request that reported or diagnosed it. Fixes are implemented independently;
 this file exists so credit for the diagnosis is not lost, and so the reasoning
 behind each change can be found later.
 
+## Unreleased
+
+### Fixed
+
+#### Namespace-prefixed SpreadsheetML streamed as empty or threw
+
+Some writers declare the SpreadsheetML namespace on a prefix and use it on every
+element: `<x:worksheet>`, `<x:row>`, `<x:c>`. Several ERP and reporting exports
+write files like this, and so do the OpenXML SDK and ClosedXML. No upstream issue
+or pull request matched it when this entry was written. It was found while importing
+a real export, so there is no earlier report to credit.
+
+The readers matched unprefixed element names and exact relationship targets. With a
+prefixed `workbook.xml` the workbook model was never built, so reading threw, both
+in `WorkbookReader` and in `Workbook.xlsx.load`. With an absolute target such as
+`/xl/worksheets/sheet1.xml` the sheet name was lost. With a prefixed worksheet the rows were dropped, and the
+read finished with zero rows and no error.
+
+`lib/utils/parse-sax.js` now renames elements in the SpreadsheetML namespace to
+their local name. It resolves each prefix from the `xmlns:*` declarations seen so
+far in the same part. Other namespaces keep their names: the docProps xforms match
+`dc:` and `cp:` by prefix. Attributes keep theirs too. saxes stays out of namespace
+mode, because that turns attribute values into objects. Renamed tags are copies,
+because saxes reuses the open tag object to match the closing tag.
+`lib/stream/xlsx/workbook-reader.js` matches a relationship target with or without a
+leading `/` or `xl/`.
+
+`spec/integration/issues/prefixed-spreadsheetml-namespace.spec.js` covers prefixed
+and unprefixed elements against relative and absolute targets, through the streaming
+reader, plus one `Workbook.xlsx.load` case. Four cases fail before this change. The
+unprefixed, relative case is the control.
+
 ## 5.3.0
 
 ### Added
