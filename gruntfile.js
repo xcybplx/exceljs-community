@@ -4,6 +4,19 @@
 
 const Terser = require('terser');
 
+// browserify parses what babel hands it with acorn 7, which stops at ES2020.
+// preset-env decides by .browserslistrc alone, and those browsers understand
+// newer syntax, so it leaves some in place and the bundle fails to parse. Lower
+// everything newer regardless of the browsers; fast-csv 5 needs this.
+const SYNTAX_BEYOND_ES2020 = [
+  '@babel/plugin-transform-logical-assignment-operators',
+  '@babel/plugin-transform-numeric-separator',
+  '@babel/plugin-transform-class-properties',
+  '@babel/plugin-transform-private-methods',
+  '@babel/plugin-transform-private-property-in-object',
+  '@babel/plugin-transform-class-static-block',
+];
+
 module.exports = function(grunt) {
   grunt.loadNpmTasks('grunt-babel');
   grunt.loadNpmTasks('grunt-browserify');
@@ -35,7 +48,7 @@ module.exports = function(grunt) {
             {
               // enable babel transpile for node_modules
               global: true,
-              presets: ['@babel/preset-env'],
+              presets: [['@babel/preset-env', {include: SYNTAX_BEYOND_ES2020}]],
               // core-js should not be transpiled
               // See https://github.com/zloirock/core-js/issues/514
               ignore: [/node_modules[\\/]core-js/],

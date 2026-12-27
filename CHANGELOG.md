@@ -12,8 +12,26 @@ otherwise in as many words.
 
 ## Unreleased
 
-Drop-in replacement for `exceljs@4.4.0` and for every 5.x release before it.
-No API changed.
+Drop-in replacement for `exceljs@4.4.0` and for every 5.x release before it,
+with one exception: reading a CSV row larger than about 4 MiB can now fail
+unless the limit is raised. See Security below.
+
+### Security
+
+- **`fast-csv` 4.3.6 → 5.1.3, for CVE-2026-154347** (#12). Version 4 parsed an
+  unfinished row again from its start on every chunk, so a CSV with an unclosed
+  quote or no line break cost quadratic CPU time and unbounded memory. The time
+  is now linear, and `workbook.csv.read` and `readFile` fail once more than
+  8 MiB is held while waiting for a row to end, which leaves room for rows of
+  about 4 MiB. `parserOptions.maxBufferedBytes` changes that limit, and `0`
+  removes it. The size of the file does not matter. `fast-csv` 6.2.3 has the
+  same code but refuses odd-numbered Node releases, which this package allows.
+
+### Changed
+
+- **CSV output no longer quotes a field only because it contains `|`.**
+  `fast-csv` 4 did so by mistake. The parsed value is the same.
+- `workbook.csv.readFile` closes the file when reading fails.
 
 ### Fixed
 
