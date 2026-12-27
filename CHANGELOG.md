@@ -13,8 +13,9 @@ otherwise in as many words.
 ## Unreleased
 
 Drop-in replacement for `exceljs@4.4.0` and for every 5.x release before it,
-with one exception: reading a CSV row larger than about 4 MiB can now fail
-unless the limit is raised. See Security below.
+with one runtime exception: reading a CSV row larger than about 4 MiB can now fail
+unless the limit is raised. See Security below. The declared type of
+`Column.values` also changed. See Fixed below.
 
 ### Security
 
@@ -45,6 +46,11 @@ unless the limit is raised. See Security below.
 - **`Workbook.xlsx.load` no longer throws on absolute targets for tables and
   notes.** A worksheet that pointed at `/xl/tables/table1.xml` or
   `/xl/comments1.xml` instead of the `../` form failed to load.
+- **`Column.values` is typed as an array again.** Every release so far declared
+  it as a single `CellValue`, so `column.values = [1, 2, 3]` did not compile
+  even though it works. It is `ReadonlyArray<CellValue>`, as in
+  `exceljs@4.4.0`. Reported in
+  [#11](https://github.com/xcybplx/exceljs-community/issues/11).
 
 ### Security
 

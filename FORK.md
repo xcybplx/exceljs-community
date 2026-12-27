@@ -48,6 +48,17 @@ the relative form first, in `lib/xlsx/xform/sheet/worksheet-xform.js`.
 `spec/integration/issues/absolute-worksheet-relationship-targets.spec.js` covers a table
 and a note.
 
+#### `Column.values` was typed as a single value
+
+@vz-tl reported it in
+[#11](https://github.com/xcybplx/exceljs-community/issues/11) and traced it to
+[exceljs/exceljs#2571](https://github.com/exceljs/exceljs/pull/2571), which
+upstream merged after 4.4.0 and this fork inherited. The getter in
+`lib/doc/column.js` always returns an array and the setter calls `forEach` on
+what it is given, so a single value was never right in either direction. The
+4.4.0 declaration, `ReadonlyArray<CellValue>`, is restored. It accepts both
+mutable and readonly arrays on assignment.
+
 ## 5.3.0
 
 ### Added

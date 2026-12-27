@@ -5,7 +5,7 @@ import { PassThrough } from 'stream';
 // Resolved the way a consumer resolves it: types through the package's `types`
 // entry, runtime through `main`. Importing ../../index instead would have
 // pointed at a source file no consumer ever loads.
-import ExcelJS, { Workbook, ValueType } from '../..';
+import ExcelJS, { CellValue, Workbook, ValueType } from '../..';
 
 describe('typescript', () => {
   it('can be imported by name', () => {
@@ -62,6 +62,23 @@ describe('typescript', () => {
     await wb2.xlsx.load(buffer as Buffer);
     const ws2 = wb2.getWorksheet('blort');
     expect(ws2.getCell('A1').quotePrefix).to.equal(true);
+  });
+
+  it('types column values as an array', () => {
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet('blort');
+    const col = ws.getColumn(2);
+
+    const values: ReadonlyArray<CellValue> = ['name', 7, null, true];
+    col.values = values;
+    expect(ws.getCell('B1').value).to.equal('name');
+    expect(ws.getCell('B2').value).to.equal(7);
+
+    // The getter is indexed by row number, so index 0 is always empty.
+    const read: ReadonlyArray<CellValue> = col.values;
+    expect(read.length).to.equal(5);
+    expect(col.values[2]).to.equal(7);
+    expect(col.values.filter(value => value === true)).to.deep.equal([true]);
   });
 
   it('types commitAsync and the abort signal of the streaming writer', async () => {
