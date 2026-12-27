@@ -5,7 +5,7 @@ const {Readable} = require('stream');
 
 const ExcelJS = verquire('exceljs');
 
-const LIMIT = 4 * 1024 * 1024;
+const LIMIT = 8 * 1024 * 1024;
 
 // skips date detection, which dominates the time spent on this many cells
 const map = value => value;
@@ -13,7 +13,7 @@ const map = value => value;
 function* unfinishedQuotedField() {
   yield '"';
   const chunk = 'x'.repeat(64 * 1024);
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 160; i++) {
     yield chunk;
   }
 }
@@ -27,9 +27,11 @@ async function readError(promise) {
   throw new Error('expected reading to fail');
 }
 
-describe('CSV large input', () => {
+describe('CSV large input', function() {
+  this.timeout(10000);
+
   // over the limit in total, with every row far below it
-  const ROWS = 5000;
+  const ROWS = 9000;
   const text = `${'ż'.repeat(500)},b\n`.repeat(ROWS);
 
   [
@@ -65,6 +67,41 @@ describe('CSV large input', () => {
     });
     expect(ws.getCell('A1').value).to.have.lengthOf(field.length);
     expect(ws.getCell('B1').value).to.equal('b');
+  });
+
+  // the short rows are buffered along with the long one until it is parsed again
+  [33000, 50000].forEach(size => {
+    it(`reads a multi-line row of 3 MiB followed by others, in ${size}-byte chunks`, async () => {
+      const field = `${'x'.repeat(1023)}\n`.repeat(3 * 1024);
+      const input = Buffer.from(
+        `"${field}"\n${`${'y'.repeat(1023)}\n`.repeat(4 * 1024)}`
+      );
+      const chunks = [];
+      for (let i = 0; i < input.length; i += size) {
+        chunks.push(input.subarray(i, i + size));
+      }
+      const wb = new ExcelJS.Workbook();
+      const ws = await wb.csv.read(Readable.from(chunks), {map});
+      expect(ws.rowCount).to.equal(4097);
+      expect(ws.getCell('A1').value).to.have.lengthOf(field.length);
+    });
+  });
+
+  it('applies a low maxBufferedBytes to rows, not to the file', async () => {
+    const wb = new ExcelJS.Workbook();
+    const ws = await wb.csv.read(Readable.from(['a,b\n'.repeat(5000)]), {
+      map,
+      parserOptions: {maxBufferedBytes: 1000},
+    });
+    expect(ws.rowCount).to.equal(5000);
+  });
+
+  it('does not silently drop chunks of an unsupported type', async () => {
+    const wb = new ExcelJS.Workbook();
+    const error = await readError(
+      wb.csv.read(Readable.from([new ArrayBuffer(8)]))
+    );
+    expect(error).to.be.an('error');
   });
 
   it('closes the file when reading fails', async () => {

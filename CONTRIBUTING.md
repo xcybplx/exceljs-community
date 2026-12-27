@@ -66,7 +66,7 @@ It unblocks by replacing browserify. Until then the size budget in
 `scripts/check-bundle-size.js` is what stops it from landing by accident.
 
 browserify also parses with acorn 7, which understands ES2020 and no more.
-Dependencies that ship newer syntax, as `fast-csv` 6 does, work because
+Dependencies that ship newer syntax, as `fast-csv` 5 does, work because
 `gruntfile.js` has Babel lower that syntax first, whatever `.browserslistrc`
 says. If a dependency update fails the build with `Unexpected token`, the
 missing transform belongs in `SYNTAX_BEYOND_ES2020` there.

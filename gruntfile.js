@@ -7,7 +7,7 @@ const Terser = require('terser');
 // browserify parses what babel hands it with acorn 7, which stops at ES2020.
 // preset-env decides by .browserslistrc alone, and those browsers understand
 // newer syntax, so it leaves some in place and the bundle fails to parse. Lower
-// everything newer regardless of the browsers; fast-csv 6 needs this.
+// everything newer regardless of the browsers; fast-csv 5 needs this.
 const SYNTAX_BEYOND_ES2020 = [
   '@babel/plugin-transform-logical-assignment-operators',
   '@babel/plugin-transform-numeric-separator',
